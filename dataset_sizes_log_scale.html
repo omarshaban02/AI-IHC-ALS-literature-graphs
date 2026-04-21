@@ -1,0 +1,78 @@
+
+<h2 class="sr-only">Horizontal bar chart showing dataset sizes across selected papers on a logarithmic scale.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary);">
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#D85A30;"></span>ALS papers</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD;"></span>AD / other papers</span>
+</div>
+<div style="position:relative;width:100%;height:560px;">
+  <canvas id="dsChart" role="img" aria-label="Log-scale horizontal bar chart of dataset sizes. Krispin 2025 largest at 11.5 million images. Bhatt 2022 SSL has 600,000 patches. ALS IHC papers like Rifai 2022 and Kuruvilla 2025 are among the smallest at ~4,800-20,000 samples.">Dataset sizes range from ~600 samples to 11.5 million.</canvas>
+</div>
+<p style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">Log scale — each gridline is 10× the previous. ALS post-mortem IHC datasets (orange) are 2–3 orders of magnitude smaller than top AD datasets.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const papers = [
+  {label:"Krispin et al. (2025)\nOrganellomics", v:11500000, als:true},
+  {label:"O'Neill et al. (2025)\nscDANCer", v:509966, als:true},
+  {label:"Atmaramani et al. (2024)\niDINOv3", v:5000000, als:true},
+  {label:"Bhatt et al. (2022)\nSemi-supervised", v:606000, als:false},
+  {label:"Rai et al. (2021)\nTau aggregates", v:360000, als:false},
+  {label:"Verzat et al. (2022)\nMobileNetV2", v:156577, als:true},
+  {label:"Cai et al. (2022)\nAmyloid CNN", v:100495, als:false},
+  {label:"Toledo et al. (2019)\nPlaquebox", v:70000, als:false},
+  {label:"Imamura et al. (2021)\nVGG-16 iPSC", v:6750, als:true},
+  {label:"Xia et al. (2025)\nDenseNet+SE", v:1140, als:true},
+  {label:"Kuruvilla et al. (2025)\nALS IHC", v:20000, als:true},
+  {label:"Rifai et al. (2022)\nALS IHC RF", v:4800, als:true},
+  {label:"Jain et al. (2024)\nMicroinfarcts", v:66000, als:false},
+  {label:"Signaevsky et al. (2023)\nWSI NFT", v:26000, als:false},
+  {label:"Hagemann et al. (2021)\nMN morphology", v:553, als:true},
+];
+papers.sort((a,b)=>a.v-b.v);
+new Chart(document.getElementById('dsChart'), {
+  type: 'bar',
+  data: {
+    labels: papers.map(p=>p.label),
+    datasets: [{
+      label:'Dataset size',
+      data: papers.map(p=>p.v),
+      backgroundColor: papers.map(p=>p.als?'rgba(216,90,48,0.75)':'rgba(55,138,221,0.75)'),
+      borderColor: papers.map(p=>p.als?'#993C1D':'#185FA5'),
+      borderWidth:1, borderRadius:3
+    }]
+  },
+  options: {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx => {
+          const v = ctx.parsed.x;
+          if(v>=1000000) return ` ${(v/1000000).toFixed(1)}M samples`;
+          if(v>=1000) return ` ${(v/1000).toFixed(0)}K samples`;
+          return ` ${v} samples`;
+        }
+      }}
+    },
+    scales:{
+      x:{
+        type:'logarithmic', min:100, max:20000000,
+        grid:{color:'rgba(136,135,128,0.15)'},
+        ticks:{
+          color:'#888780', font:{size:11},
+          callback: v => {
+            if(v===100) return '100';
+            if(v===1000) return '1K';
+            if(v===10000) return '10K';
+            if(v===100000) return '100K';
+            if(v===1000000) return '1M';
+            if(v===10000000) return '10M';
+            return '';
+          }
+        },
+        title:{display:true,text:'Dataset size (log scale)',color:'#888780',font:{size:12}}
+      },
+      y:{grid:{display:false},ticks:{font:{size:11},color:'#888780'}}
+    }
+  }
+});
+</script>

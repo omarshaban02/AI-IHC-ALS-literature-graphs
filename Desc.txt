@@ -1,0 +1,15 @@
+Here are the 6 graphs with their rationale:
+
+**Graph 1 — Architecture frequency bar chart**: Shows which model families dominate the 38 papers. CNNs lead at 22 papers, followed by YOLO (8), U-Net/FCN (7), and classical ML (6).
+
+**Graph 2 — ALS model performance (horizontal bar)**: Direct comparison of all 11 ALS-specific papers by their best reported metric, colored by data source type (post-mortem IHC vs. iPSC vs. multi-omics).
+
+**Graph 3 — Publication timeline bubble chart**: Maps papers across time by disease group, showing the ALS research surge in 2021–2025 vs. the established AD literature.
+
+**Graph 4 — Dataset size log-scale bar chart**: Highlights the 2–3 order-of-magnitude gap between ALS post-mortem IHC datasets (orange, hundreds to thousands) and large AD studies (blue, hundreds of thousands to millions).
+
+**Graph 5 — Validation strategy donuts**: Two paired donuts — expert comparison method (single expert vs. consensus vs. clinical scale) and cross-validation approach (hold-out vs. k-fold vs. multi-site).
+
+**Graph 6 — Technical gaps radar chart**: The most synthesis-driven visualization — contrasts the current ALS IHC state (orange) against the AD/tauopathy benchmark (blue dashed) across all 10 identified gaps. The ALS gap on MIL, multi-site validation, and end-to-end pipelines is immediately visible.
+
+**Graph 7 — Dataset size vs. performance scatter**: Reveals whether larger datasets correlate with better performance, and clusters ALS post-mortem IHC papers (orange diamonds) at the low-dataset, moderate-performance corner — reinforcing the core gap argument.

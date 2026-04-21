@@ -1,0 +1,85 @@
+
+<h2 class="sr-only">Scatter plot comparing dataset size against best reported performance metric across 22 key papers, colored by disease group.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary);">
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#378ADD;opacity:0.8;"></span>AD / Amyloid</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#D85A30;opacity:0.8;"></span>ALS (post-mortem IHC)</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#1D9E75;opacity:0.8;"></span>ALS (iPSC / in vitro)</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#7F77DD;opacity:0.8;"></span>Tauopathy / Other</span>
+</div>
+<div style="position:relative;width:100%;height:360px;">
+  <canvas id="scatterChart" role="img" aria-label="Scatter plot of dataset size (x axis, log scale) versus model performance percentage (y axis). Most high-performing models cluster at larger dataset sizes. ALS IHC post-mortem papers cluster at small dataset sizes with moderate performance.">Dataset size vs. performance for 22 papers.</canvas>
+</div>
+<p style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">X-axis log scale. Performance = primary reported metric (AUC × 100, accuracy %, or F1 × 100). Hover for paper details.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ad_pts = [
+  {x:70000,y:99.3,label:'Toledo et al. 2019'},
+  {x:100495,y:96.0,label:'Cai et al. 2022'},
+  {x:606000,y:86.5,label:'Bhatt SSL 2022'},
+  {x:66000,y:100,label:'Jain et al. 2024'},
+  {x:50000,y:97.0,label:'Bhatt CLAM 2022'},
+  {x:131000,y:90.0,label:'Jain quant 2024'},
+  {x:9070,y:91.0,label:'Holland et al. 2022'},
+  {x:47000,y:97.4,label:'Drummond et al. 2021'},
+];
+const als_pm = [
+  {x:4800,y:83.0,label:'Rifai et al. 2022'},
+  {x:20000,y:88.0,label:'Kuruvilla et al. 2025'},
+  {x:1140,y:97.4,label:'Xia et al. 2025'},
+];
+const als_iv = [
+  {x:6750,y:97.4,label:'Imamura et al. 2021'},
+  {x:156577,y:85.0,label:'Verzat et al. 2022'},
+  {x:5000000,y:84.0,label:'Atmaramani et al. 2024'},
+  {x:11500000,y:99.6,label:'Krispin et al. 2025'},
+  {x:509966,y:96.4,label:"O'Neill et al. 2025"},
+  {x:553,y:96.0,label:'Hagemann et al. 2021'},
+];
+const tau = [
+  {x:50000,y:99.0,label:'Dickson et al. 2021'},
+  {x:2522,y:95.0,label:'Koga et al. 2021'},
+  {x:360000,y:90.0,label:'Rai et al. 2021'},
+  {x:10000,y:86.3,label:'Abdel Wahed 2025'},
+];
+new Chart(document.getElementById('scatterChart'), {
+  type:'scatter',
+  data:{
+    datasets:[
+      {label:'AD / Amyloid', data:ad_pts, backgroundColor:'rgba(55,138,221,0.75)', borderColor:'#185FA5', borderWidth:1, pointRadius:6, pointHoverRadius:8},
+      {label:'ALS (post-mortem IHC)', data:als_pm, backgroundColor:'rgba(216,90,48,0.85)', borderColor:'#993C1D', borderWidth:1.5, pointRadius:7, pointHoverRadius:9, pointStyle:'rectRot'},
+      {label:'ALS (iPSC / in vitro)', data:als_iv, backgroundColor:'rgba(29,158,117,0.75)', borderColor:'#0F6E56', borderWidth:1, pointRadius:6, pointHoverRadius:8, pointStyle:'triangle'},
+      {label:'Tauopathy / Other', data:tau, backgroundColor:'rgba(127,119,221,0.75)', borderColor:'#534AB7', borderWidth:1, pointRadius:6, pointHoverRadius:8, pointStyle:'star'},
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label: ctx => ` ${ctx.raw.label}: n=${ctx.raw.x.toLocaleString()}, perf=${ctx.raw.y.toFixed(1)}%`
+      }}
+    },
+    scales:{
+      x:{
+        type:'logarithmic', min:400, max:15000000,
+        grid:{color:'rgba(136,135,128,0.15)'},
+        ticks:{color:'#888780', font:{size:11},
+          callback: v => {
+            if(v===1000) return '1K'; if(v===10000) return '10K';
+            if(v===100000) return '100K'; if(v===1000000) return '1M';
+            if(v===10000000) return '10M'; return '';
+          }
+        },
+        title:{display:true,text:'Dataset size (log scale)',color:'#888780',font:{size:12}}
+      },
+      y:{
+        min:75, max:101,
+        grid:{color:'rgba(136,135,128,0.15)'},
+        ticks:{color:'#888780',font:{size:11},callback:v=>v+'%'},
+        title:{display:true,text:'Performance metric (%)',color:'#888780',font:{size:12}}
+      }
+    },
+    layout:{padding:{right:16,top:16}}
+  }
+});
+</script>

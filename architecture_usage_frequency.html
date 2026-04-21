@@ -1,0 +1,44 @@
+
+<h2 class="sr-only">Bar chart showing the frequency of AI model architectures used across 38 neuropathology papers.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary);">
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD;"></span>CNN / Supervised</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75;"></span>Detection</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#D85A30;"></span>Segmentation</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#7F77DD;"></span>MIL / Weakly supervised</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#BA7517;"></span>Classical ML</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#D4537E;"></span>Transformer</span>
+</div>
+<div style="position:relative;width:100%;height:340px;">
+  <canvas id="archChart" role="img" aria-label="Bar chart of AI architectures used across 38 neuropathology papers. CNNs are most frequent at 22 papers, followed by YOLO detection at 8, U-Net/FCN at 7, CLAM MIL at 4, classical ML at 6, and Transformers at 3.">CNN: 22, YOLO/Detection: 8, U-Net/FCN: 7, CLAM/MIL: 4, Random Forest/SVM: 6, ViT/Transformer: 3.</canvas>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+new Chart(document.getElementById('archChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ResNet / VGG / DenseNet','YOLO (v3/v5/v8)','U-Net / FCN / SegNet','CLAM / MIL','Random Forest / SVM / LR','ViT / Transformer','AutoML / Cloud CNN'],
+    datasets: [{
+      label: 'Papers',
+      data: [22, 8, 7, 4, 6, 3, 3],
+      backgroundColor: ['#378ADD','#378ADD','#1D9E75','#7F77DD','#BA7517','#D4537E','#888780'],
+      borderColor: ['#185FA5','#185FA5','#0F6E56','#534AB7','#854F0B','#993556','#5F5E5A'],
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} paper${ctx.parsed.y>1?'s':''}` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#888780', maxRotation: 25 } },
+      y: { beginAtZero: true, max: 25, grid: { color: 'rgba(136,135,128,0.15)' },
+        ticks: { stepSize: 5, color: '#888780', font: { size: 12 } },
+        title: { display: true, text: 'Number of papers', color: '#888780', font: { size: 12 } }
+      }
+    }
+  }
+});
+</script>

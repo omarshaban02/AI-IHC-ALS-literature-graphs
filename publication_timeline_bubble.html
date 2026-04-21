@@ -1,0 +1,75 @@
+
+<h2 class="sr-only">Bubble chart showing publication year, disease focus, and dataset size across the 38 reviewed papers.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary);">
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#378ADD;opacity:0.75;"></span>Alzheimer's / Amyloid</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#D85A30;opacity:0.75;"></span>ALS</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#7F77DD;opacity:0.75;"></span>Tauopathy / Other</span>
+  <span style="font-size:11px;">Bubble size = dataset scale (log)</span>
+</div>
+<div style="position:relative;width:100%;height:360px;">
+  <canvas id="bubbleChart" role="img" aria-label="Bubble chart of 38 papers from 2019 to 2026. ALS papers cluster in 2021-2025. AD papers span 2019-2024 with larger datasets. Bubble size encodes relative dataset scale.">Papers span 2019-2026. ALS papers predominantly 2021-2025.</canvas>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ad = [
+  {x:2019,y:1,r:14,label:'Toledo et al.'},{x:2020,y:1,r:10,label:'Vizcarra et al.'},{x:2021,y:1,r:16,label:'Drummond et al.'},
+  {x:2021,y:1.3,r:9,label:'Holland et al.'},{x:2021,y:0.7,r:8,label:'Ferrer et al.'},{x:2022,y:1,r:18,label:'Cai et al.'},
+  {x:2022,y:1.3,r:14,label:'Bhatt BrainSec'},{x:2022,y:0.7,r:11,label:'Bhatt SegNet'},{x:2022,y:1.6,r:16,label:'Bhatt SSL'},
+  {x:2022,y:0.4,r:9,label:'Signaevsky vIHC'},{x:2023,y:1,r:12,label:'Signaevsky NFT'},{x:2023,y:1.4,r:10,label:'Thal et al.'},
+  {x:2023,y:0.6,r:8,label:'Bhatt preanalytic'},{x:2024,y:1,r:15,label:'Jain et al.'},{x:2021,y:1.8,r:9,label:'Bhatt myelin'},
+  {x:2021,y:2.2,r:8,label:'Rai et al.'},{x:2024,y:1.4,r:10,label:'Quant A-beta'},{x:2021,y:2.5,r:7,label:'Bhatt Tau'}
+];
+const als = [
+  {x:2021,y:3,r:8,label:'Hagemann et al.'},{x:2021,y:3.5,r:10,label:'Imamura et al.'},
+  {x:2022,y:3,r:9,label:'Rifai et al.'},{x:2022,y:3.5,r:12,label:'Verzat et al.'},
+  {x:2024,y:3,r:14,label:'Atmaramani et al.'},{x:2025,y:3.5,r:9,label:'Kuruvilla et al.'},
+  {x:2025,y:3,r:16,label:'Krispin et al.'},{x:2025,y:2.6,r:15,label:"O'Neill et al."},
+  {x:2025,y:4,r:12,label:'Xia et al.'},{x:2025,y:2.2,r:8,label:'Muñoz et al.'}
+];
+const other = [
+  {x:2021,y:5,r:10,label:'Koga et al.'},{x:2021,y:5.4,r:7,label:'Dickson et al.'},
+  {x:2021,y:4.6,r:9,label:'Rai tauopathy'},{x:2022,y:5,r:8,label:'Bhatt CLAM'},
+  {x:2022,y:5.4,r:7,label:'Orr et al.'},{x:2023,y:5,r:9,label:'Signaevsky staging'},
+  {x:2025,y:5.4,r:7,label:'Abdel Wahed'},{x:2025,y:4.6,r:6,label:'Ferrer YOLOv8'},
+  {x:2024,y:5,r:7,label:'Jellinger MSA'},{x:2026,y:5,r:7,label:'Hu TBI'}
+];
+new Chart(document.getElementById('bubbleChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label:"Alzheimer's / Amyloid", data: ad, backgroundColor:'rgba(55,138,221,0.65)', borderColor:'#185FA5', borderWidth:1 },
+      { label:'ALS', data: als, backgroundColor:'rgba(216,90,48,0.65)', borderColor:'#993C1D', borderWidth:1 },
+      { label:'Tauopathy / Other', data: other, backgroundColor:'rgba(127,119,221,0.65)', borderColor:'#534AB7', borderWidth:1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        label: ctx => {
+          const names = ['AD/Amyloid','ALS','Tauopathy/Other'];
+          return ` ${ctx.raw.label} (${ctx.raw.x})`;
+        }
+      }}
+    },
+    scales: {
+      x: { min: 2018.5, max: 2026.8, grid: { color: 'rgba(136,135,128,0.15)' },
+        ticks: { stepSize:1, color:'#888780', font:{size:12}, callback: v => Number.isInteger(v)?v:'' },
+        title: { display: true, text: 'Publication year', color:'#888780', font:{size:12} }
+      },
+      y: { min: 0, max: 6.5, grid: { display: false },
+        ticks: { display: false },
+        title: { display: true, text: 'Disease focus group', color:'#888780', font:{size:12} },
+        afterBuildTicks: axis => {
+          axis.ticks = [{value:1},{value:3},{value:5}];
+        },
+        afterTickToLabelConversion: axis => {
+          axis.ticks = [{value:1,label:"AD / Amyloid"},{value:3,label:"ALS"},{value:5,label:"Tauopathy / Other"}];
+        }
+      }
+    },
+    layout: { padding: { right: 16, top: 20 } }
+  }
+});
+</script>

@@ -1,0 +1,55 @@
+
+<h2 class="sr-only">Radar chart comparing current state vs. ideal state across 10 technical gap dimensions for ALS IHC AI analysis.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12px;color:var(--color-text-secondary);">
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#D85A30;border-radius:2px;"></span>Current ALS IHC state</span>
+  <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:3px;background:#378ADD;border-radius:2px;border:1px dashed #185FA5;"></span>AD / tauopathy benchmark</span>
+</div>
+<div style="position:relative;width:100%;height:400px;">
+  <canvas id="radarChart" role="img" aria-label="Radar chart with 10 axes showing ALS IHC current state vs AD benchmark. ALS scores low on dataset size, multi-site validation, end-to-end pipelines, and MIL application. Scores higher on cell-level morphology and molecular subtyping.">10-dimension gap analysis for ALS IHC AI.</canvas>
+</div>
+<p style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">Scale 0–10. Higher = more mature / better covered. Scores reflect qualitative synthesis of the 38 reviewed papers.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+new Chart(document.getElementById('radarChart'), {
+  type:'radar',
+  data:{
+    labels:[
+      'Dataset size','Multi-site validation','End-to-end pipeline',
+      'Object detection\n(lesion-specific)','Weakly supervised\n/ MIL',
+      'Multi-marker\nco-analysis','Stain normalization','Clinicopathological\ncorrelation',
+      'Explainability\nstandards','Cell-level /\nmolecular phenotyping'
+    ],
+    datasets:[
+      {
+        label:'Current ALS IHC state',
+        data:[2,1,2,3,1,2,2,2,3,7],
+        backgroundColor:'rgba(216,90,48,0.2)',
+        borderColor:'#D85A30', borderWidth:2,
+        pointBackgroundColor:'#D85A30', pointRadius:4,
+        borderDash:[]
+      },
+      {
+        label:'AD / tauopathy benchmark',
+        data:[9,7,8,8,8,7,6,8,7,6],
+        backgroundColor:'rgba(55,138,221,0.12)',
+        borderColor:'#378ADD', borderWidth:2,
+        pointBackgroundColor:'#378ADD', pointRadius:4,
+        borderDash:[5,3]
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      r:{
+        min:0, max:10,
+        grid:{ color:'rgba(136,135,128,0.2)' },
+        angleLines:{ color:'rgba(136,135,128,0.2)' },
+        ticks:{ stepSize:2, font:{size:10}, color:'#888780', backdropColor:'transparent' },
+        pointLabels:{ font:{size:11}, color:'#888780' }
+      }
+    }
+  }
+});
+</script>
